@@ -1,4 +1,4 @@
-# winged-clip
+# crotech
 
 Motorized butterfly clip controller & mechanical assembly using:
 - **MCU:** Seeed Studio XIAO ESP32-C3
