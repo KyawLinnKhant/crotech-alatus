@@ -1,0 +1,10 @@
+{
+  "host": "jetson-thor-2",
+  "user": "godking-klk",
+  "app": "0.69.1",
+  "pid": 1246666,
+  "opened": 1797933092,
+  "refreshed": 1797935248,
+  "process_started": 1797920796,
+  "process_exe": "solidcraft"
+}
