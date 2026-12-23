@@ -1,0 +1,10 @@
+Comment,Designator,Footprint
+100nF,"C1,C2,C4",C_0603_1608Metric
+10k,"R1,R2,R3",R_0603_1608Metric
+1A_PTC,F1,Fuse_1206_3216Metric
+1S_LiPo_JST_PH,J1,JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal
+47uF,C3,C_0805_2012Metric
+DRV8837,U2,Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm
+Enc_or_Limits,J3,JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal
+N10_Motor,J2,JST_SH_SM02B-SRSS-TB_1x02-1MP_P1.00mm_Horizontal
+SW_SPDT,SW1,SW_SPDT_Shouhan_MSK12C02
