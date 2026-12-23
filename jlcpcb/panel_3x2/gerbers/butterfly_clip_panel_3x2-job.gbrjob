@@ -5,7 +5,7 @@
       "Application": "Pcbnew",
       "Version": "10.0.9-10.0.9~ubuntu24.04.1"
     },
-    "CreationDate": "2026-12-23T23:37:18+08:00"
+    "CreationDate": "2026-12-23T23:44:15+08:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
@@ -72,11 +72,6 @@
       "Path": "butterfly_clip_panel_3x2-B_Mask.gbr",
       "FileFunction": "SolderMask,Bot",
       "FilePolarity": "Negative"
-    },
-    {
-      "Path": "butterfly_clip_panel_3x2-User_Comments.gbr",
-      "FileFunction": "Other,User",
-      "FilePolarity": "Positive"
     },
     {
       "Path": "butterfly_clip_panel_3x2-Edge_Cuts.gbr",
