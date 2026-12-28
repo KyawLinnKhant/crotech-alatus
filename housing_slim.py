@@ -280,6 +280,13 @@ with BuildPart() as top_bp:
     with Locations((x_min_in - wall / 2.0, 32.7, (1.3 + 6.5) / 2.0)):
         Box(wall + 2.0, 4.4, 6.5 - 1.3, mode=Mode.SUBTRACT)
 
+    # Two M1.6 countersunk motor mounting holes on -X wall matching N20 gearbox 9.0 mm M1.6 holes (Y=28.20, 37.20, Z=5.30)
+    for my, mz in ((28.20, 5.30), (37.20, 5.30)):
+        with Locations((x_min_in - wall / 2.0, my, mz)):
+            Cylinder(radius=0.85, height=wall + 2.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
+        with Locations((x_min_in - wall + 0.45, my, mz)):
+            Cone(bottom_radius=1.60, top_radius=0.85, height=1.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
+
     # MR63ZZ (3x6x2.5 mm) bearing boss on -X wall (X=-16.45..-13.55), symmetric about y_c=47.10 (Y=61.50)
     y_stud_mirror = 2.0 * y_c - 32.7  # 61.50 mm
     with Locations(((-16.45 + -13.55) / 2.0, y_stud_mirror, 6.5)):
