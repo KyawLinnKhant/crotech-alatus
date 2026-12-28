@@ -39,3 +39,13 @@ Motorized butterfly clip controller & mechanical assembly using:
 - **1×** `Round_Cover_Top_Insert` (`cover_top_insert.step` / `.stl`)
 - **1×** `Pulley_Shaft_Side` (`pulley_shaft.step` / `.stl`)
 - **1×** `Pulley_Bearing_Side` (`pulley_bearing_side.step` / `.stl`)
+
+## Key Measurements & Clearances
+- **Housing Outer Envelope (`Housing_Slim_Btm` + `Top`)**: `30.6 × 74.0 × 12.7 mm` (without arch/cover); with round cover: `37.8 × 74.0 × 15.2 mm`
+- **Print Plate Footprint (`bambu_x1c_print_plate.step`)**: `121.3 × 103.2 × 21.6 mm` (fits Bambu Lab X1 Carbon `256 × 256 mm` bed)
+- **Shaft & Bearing Center-to-Center**: `28.80 mm` (`Y = 32.70 mm` motor shaft, `Y = 61.50 mm` bearing post, `Z = 6.50 mm`)
+- **N20 Motor Mount (`-X` wall)**: `Ø 5.00 mm` shaft-base hole + `2× M1.6` countersunk holes (`9.00 mm` spacing, `Y = 28.20 / 37.20 mm`, `Z = 6.50 mm`) + `0.30 mm` flush inner mounting pad
+- **Bearing Stackup (`Pulley_Bearing_Side`)**: `Ø 6.00 mm` `MR63ZZ` pocket (`2.50 mm` deep), `Ø 4.90 mm` (`0.50 mm`) retaining shoulder, `Ø 6.80 mm` nut clearance cavity, `Ø 4.00 mm` (`0.30 mm`) lid standoff collar, `Ø 3.20 mm` M3 clearance bore
+- **D-Shaft Bore (`Pulley_Shaft_Side`)**: `Ø 3.10 mm` (`R = 1.55 mm`) with `2.60 mm` D-flat (`7.40 mm` depth)
+- **Round Cover**: `R_in = 7.60 mm`, `R_out = 9.00 mm` (`1.40 mm` wall), split at `Z = 6.50 mm`
+- **Barrette Arch**: `72.5 × 9.0 mm` curved spine (`R = 79.06 mm`), `3×` C-clip saddles (`24.0 mm` pitch) + `2× M3` arch end holes (`±31.5 mm`)
