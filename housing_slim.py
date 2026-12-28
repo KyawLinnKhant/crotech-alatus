@@ -187,9 +187,20 @@ with BuildPart() as btm_bp:
         make_face()
     extrude(amount=2.0 - (-16.0), mode=Mode.SUBTRACT)
 
-    # Aircon-remote style snap-latch pocket in -X floor edge at Y=19.0 (clear of gears & battery, leaves 0.55 mm catch bar)
-    with Locations(((-14.75 + -13.00) / 2.0, 19.0, 0.65)):
-        Box(1.75, 10.0, 1.7, mode=Mode.SUBTRACT)
+    # (Snap-latch pocket removed; lid is secured with two M2 corner screws)
+
+    # Bearing-side (-X) 45-deg dovetail floor pocket (X=-15.35..-13.60, Y=57.2..65.8, Z=0.70..1.30) to anchor lid bottom
+    with BuildSketch(Plane.YZ.offset(-15.50)) as btm_dt_sk:
+        with BuildLine():
+            Polyline([
+                (57.80, 1.35),
+                (65.20, 1.35),
+                (65.80, 0.70),
+                (57.20, 0.70),
+                (57.80, 1.35),
+            ])
+        make_face()
+    extrude(amount=-13.60 - (-15.50), mode=Mode.SUBTRACT)
 
     # Continuous R=79.06 mm curved arch spine (77.0 mm long x 9.0 mm wide) + 3x Snap-in Open C-Clip Saddles
     import math
@@ -274,29 +285,50 @@ with BuildPart() as top_bp:
         with Locations(((-13.80 + -13.55) / 2.0, pad_y, (2.40 + 4.30) / 2.0)):
             Box(0.25, 4.0, 4.30 - 2.40)
 
-    # Open-bottom U-slot for motor shaft on -X wall (R=2.2 mm at Z=6.5, open down to Z=1.4 so shaft never traps the lid)
-    with Locations((x_min_in - wall / 2.0, 32.7, 6.5)):
-        Cylinder(radius=2.2, height=wall + 2.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
-    with Locations((x_min_in - wall / 2.0, 32.7, (1.3 + 6.5) / 2.0)):
-        Box(wall + 2.0, 4.4, 6.5 - 1.3, mode=Mode.SUBTRACT)
+    # Flush 0.30 mm motor mounting pad on inner -X wall (X=-13.80..-13.50, Y=26.70..38.70, Z=1.50..11.50) so M1.6 screws clamp flush against N20 gearbox
+    with Locations(((-13.80 + -13.50) / 2.0, 32.70, (1.50 + 11.50) / 2.0)):
+        Box(0.30, 12.00, 10.00)
 
-    # Two M1.6 countersunk motor mounting holes on -X wall matching N20 gearbox 9.0 mm M1.6 holes (Y=28.20, 37.20, Z=5.30)
-    for my, mz in ((28.20, 5.30), (37.20, 5.30)):
+    # Closed round hole for motor shaft + N20 Ø 4.00 mm shaft base collar on -X wall (R=2.50 mm at Z=6.5, collision-free)
+    with Locations((x_min_in - wall / 2.0, 32.7, 6.5)):
+        Cylinder(radius=2.5, height=wall + 2.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
+
+    # Two M1.6 countersunk motor mounting holes on -X wall matching N20 gearbox 9.0 mm M1.6 holes (Y=28.20, 37.20, Z=6.50 aligned with shaft center)
+    for my, mz in ((28.20, 6.50), (37.20, 6.50)):
         with Locations((x_min_in - wall / 2.0, my, mz)):
             Cylinder(radius=0.85, height=wall + 2.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
         with Locations((x_min_in - wall + 0.45, my, mz)):
             Cone(bottom_radius=1.60, top_radius=0.85, height=1.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
 
-    # MR63ZZ (3x6x2.5 mm) bearing boss on -X wall (X=-16.45..-13.55), symmetric about y_c=47.10 (Y=61.50)
+    # Fixed M3 bearing post + Ø 4.00 mm inner-race standoff collar at Y=61.50, Z=6.50 (MR63ZZ mounts inside Pulley_Bearing_Side)
     y_stud_mirror = 2.0 * y_c - 32.7  # 61.50 mm
-    with Locations(((-16.45 + -13.55) / 2.0, y_stud_mirror, 6.5)):
-        Cylinder(radius=3.90, height=2.90, rotation=(0, 90, 0))
-    # 6.05 mm bearing seat open from outside (-X) stopping at X=-14.00 (leaves 0.45 mm inner +X guard lip)
-    with Locations(((-16.60 + -14.00) / 2.0, y_stud_mirror, 6.5)):
-        Cylinder(radius=3.025, height=2.60, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
-    # 4.90 mm clear hole through the 0.45 mm inner (+X) guard lip for M3 screw + 4.2 mm washer
-    with Locations(((-14.10 + -13.45) / 2.0, y_stud_mirror, 6.5)):
-        Cylinder(radius=2.45, height=0.80, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
+    # Ø 4.00 mm (R=2.00 mm) standoff collar on -X wall (X=-15.60..-15.30, 0.30 mm proud) clamping only the MR63ZZ inner race
+    with Locations(((-15.60 + -15.30) / 2.0, y_stud_mirror, 6.5)):
+        Cylinder(radius=2.00, height=0.30, rotation=(0, 90, 0))
+    # Internal M3 anchor boss (X=-13.80..-11.50, flat-trimmed at Z=4.25 > 4.10 PCB, clear of X=-9.50 MCU) + 3-sided stiffening ribs
+    with Locations(((-13.80 + -11.50) / 2.0, y_stud_mirror, (8.95 + 11.60) / 2.0)):
+        Box(2.30, 3.00, 11.60 - 8.95)
+    for y_rib_b in (58.25, 64.75):
+        with Locations(((-13.80 + -11.50) / 2.0, y_rib_b, (4.30 + 11.60) / 2.0)):
+            Box(2.30, 1.50, 11.60 - 4.30)
+    sleeve_outer = Pos((-13.80 + -11.50) / 2.0, y_stud_mirror, 6.5) * Rot(0, 90, 0) * Cylinder(radius=2.60, height=2.30, mode=Mode.PRIVATE)
+    sleeve_trim = Pos((-13.80 + -11.50) / 2.0, y_stud_mirror, (4.25 + 11.60) / 2.0) * Box(2.40, 7.00, 11.60 - 4.25, mode=Mode.PRIVATE)
+    add(sleeve_outer & sleeve_trim)
+    # Matching downward 45-deg dovetail tab on -X wall bottom (X=-15.25..-13.80, Z=0.80..1.40) sliding +X into btm floor pocket
+    with BuildSketch(Plane.YZ.offset(-15.25)) as top_dt_sk:
+        with BuildLine():
+            Polyline([
+                (57.95, 1.45),
+                (65.05, 1.45),
+                (65.65, 0.80),
+                (57.35, 0.80),
+                (57.95, 1.45),
+            ])
+        make_face()
+    extrude(amount=-13.80 - (-15.25))
+    # Continuous 3.20 mm (R=1.60 mm) M3 clearance bore through collar + wall + internal boss (X=-17.50..-11.40) for +X screw insertion
+    with Locations(((-17.50 + -11.40) / 2.0, y_stud_mirror, 6.5)):
+        Cylinder(radius=1.60, height=6.20, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
 
     # SW1 slide-switch slot on -X wall (SW1 at Y=72.85..81.75, Z=4.1..5.7)
     with BuildSketch(Plane.YZ.offset(x_min_in - wall - 0.5)) as sw_sk:
@@ -304,36 +336,7 @@ with BuildPart() as top_bp:
             RectangleRounded(9.6, 2.6, 1.0)
     extrude(amount=wall + 1.5, mode=Mode.SUBTRACT)
 
-    # Aircon-remote style cantilever thumb-latch on -X wall at Y=19.0 (clear of gears/idlers, 9.8 mm arm, ~0.84% strain)
-    y_latch = 19.0
-    with Locations((x_min_in - wall / 2.0, y_latch - 5.0, (z_floor_top + 10.7) / 2.0)):
-        Box(wall + 1.0, 1.0, 10.7 - z_floor_top, mode=Mode.SUBTRACT)
-    with Locations((x_min_in - wall / 2.0, y_latch + 5.0, (z_floor_top + 10.7) / 2.0)):
-        Box(wall + 1.0, 1.0, 10.7 - z_floor_top, mode=Mode.SUBTRACT)
-    # Round relief-slot roots (R=0.5 mm at Z=10.7) to eliminate sharp stress risers
-    with Locations((x_min_in - wall / 2.0, y_latch - 5.0, 10.7)):
-        Cylinder(radius=0.5, height=wall + 1.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
-    with Locations((x_min_in - wall / 2.0, y_latch + 5.0, 10.7)):
-        Cylinder(radius=0.5, height=wall + 1.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
-    # Thin cantilever inner face to 1.00 mm (X=-15.3..-14.30) for low-strain flex
-    with Locations((-14.05, y_latch, (z_floor_top + 11.2) / 2.0)):
-        Box(0.50, 9.2, 11.2 - z_floor_top, mode=Mode.SUBTRACT)
-    # Ramped snap hook at bottom of cantilever (0.54 mm max deflection over 0.55 mm catch bar)
-    with BuildSketch(Plane.XZ.offset(-y_latch)) as latch_hook_sk:
-        with BuildLine():
-            Polyline([
-                (-14.70, 1.80),
-                (-14.70, 0.50),
-                (-14.25, 0.50),
-                (-14.05, 1.45),
-                (-14.05, 1.80),
-                (-14.70, 1.80),
-            ])
-        make_face()
-    extrude(amount=4.5, both=True)
-    # Outer thumb-grip ridge on cantilever
-    with Locations((-15.5, y_latch, 6.75)):
-        Box(0.4, 7.0, 3.5)
+    # (Cantilever thumb-latch removed; lid is secured with two M2 corner screws)
 
     # Print-friendly thicker 45-deg slide-fit rails along -Y and +Y edges (0.75 mm web, 0.50 mm engagement, Z>=9.70 above battery)
     # -Y rail (stops at X=12.4 to clear +X inner corner fillet)
