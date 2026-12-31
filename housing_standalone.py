@@ -133,9 +133,9 @@ with BuildPart() as btm_bp:
             RectangleRounded(11.0, 6.0, 2.5)
     extrude(amount=wall + 1.5, mode=Mode.SUBTRACT)
 
-    # Three symmetric hexagonal magnet pockets on Z=0 bottom for 6x2 mm magnets (6.20 mm flat-to-flat, Z=0..2.05)
+    # Three symmetric hexagonal magnet pockets on Z=0 bottom for 6x2 mm magnets (6.25 mm flat-to-flat, Z=0..2.05)
     # Closed on top with a 0.50 mm roof boss (Z=2.05..2.55) so magnets stay captured from the bottom
-    hex_r_out = 3.10 / math.cos(math.pi / 6.0)
+    hex_r_out = 3.125 / math.cos(math.pi / 6.0)
     with BuildSketch(Plane.XY.offset(z_floor_top - 0.05)):
         for my in (23.00, y_c_mag, 78.00):
             with Locations((0.0, my)):
@@ -148,8 +148,8 @@ with BuildPart() as btm_bp:
                 RegularPolygon(radius=hex_r_out, side_count=6)
     extrude(amount=2.15, mode=Mode.SUBTRACT)
 
-    # Anti-shake downward skirt (Z=-2.80..0.00) outside the 13.287 mm clip channel centered at X=0 (+0.10 mm/side snug fit)
-    clip_channel_w = 13.287 + 0.20
+    # Anti-shake downward skirt (Z=-2.80..0.00) outside the 13.287 mm clip channel centered at X=0 (+0.25 mm tolerance)
+    clip_channel_w = 13.287 + 0.25
     skirt_depth = 2.80
     with BuildSketch(Plane.XY.offset(-skirt_depth)):
         with Locations((x_c, y_c)):
@@ -297,15 +297,15 @@ gear_and_cover_parts = [
     load_asm_part("sw1_switch_cap.step", "SW1_Switch_Cap", Color(0.90, 0.30, 0.30)),
 ]
 
-# Magnetic cube plugs filling Wing_Hub_Shaft and Wing_Hub_Stud sockets (8.45 x 9.20 x 9.00 mm, flush with -37.90 top) with 3x 6x2 mm hex magnet holes
+# Magnetic cube plugs filling Wing_Hub_Shaft and Wing_Hub_Stud sockets (8.20 x 8.95 x 9.00 mm for 0.25 mm clearance) with 3x 6x2 mm hex magnet holes
 def build_wing_hub_cube(y_hub, label, color):
-    hex_r_c = 3.10 / math.cos(math.pi / 6.0)
+    hex_r_c = 3.125 / math.cos(math.pi / 6.0)
     with BuildPart() as c_bp:
         with Locations((-33.675, y_hub, 9.75)):
-            Box(8.45, 9.20, 9.00)
+            Box(8.20, 8.95, 9.00)
         # -Y and +Y magnet pockets (2.05 mm deep, flat top/bottom at Z=10.75, X=-33.375 -> >=0.35 mm solid wall to all faces and bottom pocket)
         for sign in (-1, 1):
-            y_inner = y_hub + sign * (4.60 - 2.05)
+            y_inner = y_hub + sign * (4.475 - 2.05)
             with BuildSketch(Plane(origin=(-33.375, y_inner, 10.75), x_dir=(1, 0, 0), z_dir=(0, sign, 0))):
                 RegularPolygon(radius=hex_r_c, side_count=6)
             extrude(amount=2.25, mode=Mode.SUBTRACT)
