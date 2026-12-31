@@ -170,14 +170,14 @@ with BuildPart() as top_bp:
             RectangleRounded(outer_w, outer_l, 2.5)
     extrude(amount=lid_t)
 
-    # Left (-X) wall fitting between -Y and +Y walls down to floor (0.15 mm Y clearance)
-    with Locations((x_min_in - wall / 2.0, y_c, (z_floor_top + 0.05 + z_rim) / 2.0)):
-        Box(wall, (y_max_in - y_min_in) - 0.30, z_rim - (z_floor_top + 0.05))
+    # Left (-X) wall fitting between -Y (18.50) and +Y (82.80) walls down to floor (0.25 mm Y clearance)
+    with Locations((x_min_in - wall / 2.0, (18.50 + 82.80) / 2.0, (z_floor_top + 0.05 + z_rim) / 2.0)):
+        Box(wall, (82.80 - 18.50) - 0.50, z_rim - (z_floor_top + 0.05))
 
-    # Inner registration skirt along +X, -Y, +Y edges
+    # Inner registration skirt along +X, -Y, +Y edges (0.25 mm clearance to Btm inner walls & corners)
     with BuildSketch(Plane.XY.offset(z_rim - 0.90)):
         with Locations((x_c + 0.5, y_c)):
-            RectangleRounded(outer_w - wall - 1.25, outer_l - wall - 0.25, 1.7)
+            RectangleRounded(outer_w - wall - 1.50, outer_l - wall - 0.50, 3.2)
             RectangleRounded(x_max_in - x_min_in - 0.75, y_max_in - y_min_in + 0.25, 1.2, mode=Mode.SUBTRACT)
     extrude(amount=0.95)
 
