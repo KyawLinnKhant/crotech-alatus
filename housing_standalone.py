@@ -59,6 +59,10 @@ with BuildPart() as btm_bp:
             RectangleRounded(x_max_in - x_min_in, y_max_in - y_min_in, 1.2, mode=Mode.SUBTRACT)
     extrude(amount=1.2, mode=Mode.SUBTRACT)
 
+    # Raise battery-side floor (Y=17.50..24.30) to hexagon cap level (Z=2.55 mm)
+    with Locations((x_c, (y_min_in + 24.30) / 2.0, (z_floor_top - 0.05 + 2.55) / 2.0)):
+        Box(x_max_in - x_min_in, 24.30 - y_min_in, 2.55 - (z_floor_top - 0.05))
+
     # Combined LiPo-to-Motor bulkhead (single wall X=-13.80..11.60, Y=24.30..27.50, Z=1.80..12.50)
     with Locations(((-13.80 + 11.60) / 2.0, 25.90, (z_floor_top + 12.50) / 2.0)):
         Box(11.60 - (-13.80), 3.20, 12.50 - z_floor_top)
@@ -177,9 +181,9 @@ with BuildPart() as top_bp:
             RectangleRounded(x_max_in - x_min_in - 0.75, y_max_in - y_min_in + 0.25, 1.2, mode=Mode.SUBTRACT)
     extrude(amount=0.95)
 
-    # -X LiPo side stop attached to -X wall
-    with Locations((-13.30, 21.50, (z_floor_top + 0.20 + 12.00) / 2.0)):
-        Box(3.0, 5.0, 12.00 - (z_floor_top + 0.20))
+    # -X LiPo side stop attached to -X wall (clears 2.55 mm raised battery floor by 0.20 mm)
+    with Locations((-13.30, 21.50, (2.75 + 12.00) / 2.0)):
+        Box(3.0, 5.0, 12.00 - 2.75)
 
     # Top curved N10 motor cradle (R=6.20 mm, 10.2 mm wide nesting inside Btm rails with 0.10 mm clearance)
     cradle_top = Pos((-3.80 + 7.30) / 2.0, 32.70, (8.05 + z_rim) / 2.0) * Box(7.30 - (-3.80), 10.2, z_rim - 8.05, mode=Mode.PRIVATE)
@@ -276,8 +280,63 @@ smd_extras = [
 pcb_full_parts = [s for s in components.solids() if s.bounding_box().min.Y >= 44.0] + smd_extras
 export_step(Compound(children=pcb_full_parts), f"{repo}/pcb_3d_full.step")
 
-assembly_parts = [btm_part, top_part, one_piece_clip] + list(components.solids()) + smd_extras
-result = Compound(children=assembly_parts)
+def load_asm_part(filename, label, color):
+    p = import_step(f"{repo}/{filename}").solids()[0]
+    p.label = label
+    p.color = color
+    return p
+
+gear_and_cover_parts = [
+    load_asm_part("gear_cover_1pc.step", "Gear_Cover_1pc", Color(0.25, 0.55, 0.85)),
+    load_asm_part("wing_shaft_gear_slim.step", "Wing_Shaft_Gear", Color(0.85, 0.55, 0.20)),
+    load_asm_part("wing_idler_1_slim.step", "Wing_Idler_1", Color(0.60, 0.65, 0.70)),
+    load_asm_part("wing_idler_2_slim.step", "Wing_Idler_2", Color(0.60, 0.65, 0.70)),
+    load_asm_part("wing_stud_gear_slim.step", "Wing_Stud_Gear", Color(0.35, 0.72, 0.85)),
+    load_asm_part("wing_hub_shaft.step", "Wing_Hub_Shaft", Color(0.85, 0.55, 0.20)),
+    load_asm_part("wing_hub_stud.step", "Wing_Hub_Stud", Color(0.35, 0.72, 0.85)),
+    load_asm_part("sw1_switch_cap.step", "SW1_Switch_Cap", Color(0.90, 0.30, 0.30)),
+]
+
+# Magnetic cube plugs filling Wing_Hub_Shaft and Wing_Hub_Stud sockets (8.45 x 9.20 x 9.00 mm, flush with -37.90 top) with 3x 6x2 mm hex magnet holes
+def build_wing_hub_cube(y_hub, label, color):
+    hex_r_c = 3.10 / math.cos(math.pi / 6.0)
+    with BuildPart() as c_bp:
+        with Locations((-33.675, y_hub, 9.75)):
+            Box(8.45, 9.20, 9.00)
+        # -Y and +Y magnet pockets (2.05 mm deep, flat top/bottom at Z=10.75, X=-33.375 -> >=0.35 mm solid wall to all faces and bottom pocket)
+        for sign in (-1, 1):
+            y_inner = y_hub + sign * (4.60 - 2.05)
+            with BuildSketch(Plane(origin=(-33.375, y_inner, 10.75), x_dir=(1, 0, 0), z_dir=(0, sign, 0))):
+                RegularPolygon(radius=hex_r_c, side_count=6)
+            extrude(amount=2.25, mode=Mode.SUBTRACT)
+        # Bottom (-Z) magnet pocket (2.05 mm deep, aligned with hub bottom pocket at X=-33.675)
+        with BuildSketch(Plane.XY.offset(5.15)):
+            with Locations((-33.675, y_hub)):
+                RegularPolygon(radius=hex_r_c, side_count=6)
+        extrude(amount=2.15, mode=Mode.SUBTRACT)
+    p = c_bp.part.clean()
+    p.label = label
+    p.color = color
+    return p
+
+cube_shaft = build_wing_hub_cube(32.70, "Wing_Hub_Cube_Shaft", Color(0.95, 0.78, 0.25))
+cube_stud = build_wing_hub_cube(68.30, "Wing_Hub_Cube_Stud", Color(0.95, 0.78, 0.25))
+export_step(cube_shaft, f"{repo}/wing_hub_cube.step")
+export_stl(cube_shaft, f"{repo}/wing_hub_cube.stl")
+
+# Wing blades joined onto the magnetic hub cubes (pulled out +18.0 mm along +Z_orig / +X_world right in assembly)
+wing_cube_raw = import_stl(f"{repo}/wing_with_cube.stl")
+wing_cube_shaft = Solid(Shell([wing_cube_raw])).moved(Pos(0, 0, 18.0))
+wing_cube_shaft.label = "Wing_With_Cube_Shaft"
+wing_cube_shaft.color = Color(0.85, 0.55, 0.20)
+wing_cube_stud = Solid(Shell([wing_cube_raw])).moved(Pos(0, 68.30 - 32.70, 18.0))
+wing_cube_stud.label = "Wing_With_Cube_Stud"
+wing_cube_stud.color = Color(0.35, 0.72, 0.85)
+
+assembly_parts = [btm_part, top_part, one_piece_clip] + gear_and_cover_parts + [wing_cube_shaft, wing_cube_stud] + list(components.solids()) + smd_extras
+# Rotate entire assembly so the -X (gear/wing) face is on top (+Z), resting at Z=0
+rotated_parts = [p.moved(Pos(0, 0, x_max_in + wall) * Rot(0, 90, 0)) for p in assembly_parts]
+result = Compound(children=rotated_parts)
 export_step(result, f"{repo}/housing_standalone_assembly.step")
 export_stl(result, f"{repo}/housing_standalone_assembly.stl")
 
