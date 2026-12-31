@@ -1,6 +1,6 @@
 from build123d import *
 
-repo = "/Users/kyawlinnkhant/.gemini/antigravity/scratch/crotech-alatus"
+repo = "/Users/kyawlinnkhant/.gemini/antigravity/scratch/crotech-alatus/cad"
 
 def drop_to_bed(part, x_target, y_target, label, color):
     bb = part.bounding_box()

@@ -1,7 +1,7 @@
 from build123d import *
 import math
 
-repo = "/Users/kyawlinnkhant/.gemini/antigravity/scratch/crotech-alatus"
+repo = "/Users/kyawlinnkhant/.gemini/antigravity/scratch/crotech-alatus/cad"
 components = import_step(f"{repo}/components_scene.step")
 
 # Enclosure parameters (mm)
